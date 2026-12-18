@@ -14,3 +14,5 @@ Results.txt contains results.
 Other .ipynb contain various debugging code.
 
 The Old folder contains notebooks that were later converted using nbconvert to .py scripts for easier simultaneous chain running. Cell labels within the scripts are artifacts of that.
+
+Data is not contained in the repo due to github upload limits.
