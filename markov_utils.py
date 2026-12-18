@@ -24,7 +24,11 @@ def crs(name):
         case "TX":
             return "ESRI:102603"
         case "GA":
-            return "ESRI:102118"
+            return "EPSG:26967"
+        case "IL":
+            return "EPSG:26916"
+        case "AZ":
+            return "EPSG:26912"
 
     raise Exception(f"Unrecognized name {name}")
 
@@ -40,7 +44,7 @@ def pfilename(name, pdir='repaired'):
 
 def bfilename(name):
     directory = Path(f'Block Data/{name.upper()}')
-    filename = next((f for f in directory.glob("*.shp")), None)
+    filename = next((f for f in directory.rglob("*.shp")), None)
     return filename
 
 def current_plan_filename(name):
@@ -80,18 +84,18 @@ def load_full_data(name, pdir):
     # Add population to precinct data
     gdf["POP"] = gdfb["POP20"].groupby(assignment).sum()
 
-    # # Some manual bootstrapping code to make Oregon work nicer
-    # if name.upper() == "OR":
-    #     gdf = gdf.fillna(0)
+    # Some manual bootstrapping code to make Georgia work nicer
+    if name.upper() == "GA" or name.upper() == "IL":
+        gdf = gdf.fillna(0)
     
     gdf = gdf.rename(columns={'G24PREDHAR': 'votes_dem', 'G24PRERTRU': 'votes_rep'})
 
     return gdf
 
-def calc_ensemble_seats(votes_df, p, rng=2026):
+def calc_ensemble_seats(votes_df, p, rng=2026, num_plans=10000):
 
-    dem_votes = np.repeat([np.vstack(votes_df.groupby('plan')['votes_dem'].apply(np.array), dtype='float')], 10000, axis=0)
-    rep_votes = np.repeat([np.vstack(votes_df.groupby('plan')['votes_rep'].apply(np.array), dtype='float')], 10000, axis=0)
+    dem_votes = np.repeat([np.vstack(votes_df.groupby('plan')['votes_dem'].apply(np.array), dtype='float')], num_plans, axis=0)
+    rep_votes = np.repeat([np.vstack(votes_df.groupby('plan')['votes_rep'].apply(np.array), dtype='float')], num_plans, axis=0)
     tot_votes = dem_votes + rep_votes
 
     dem_votes += 0.0075 * tot_votes

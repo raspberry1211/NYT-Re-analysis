@@ -191,7 +191,7 @@ data = {
     "score": float(w_optimizer.best_score)
 }
 
-with open(f"{name}_gerrymandered_planNEW10k.json", "w", encoding="utf-8") as f:
+with open(f"{name}_gerrymandered_planNEW10k{sys.argv[3].upper()}.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=4)
 
 
